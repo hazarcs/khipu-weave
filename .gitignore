@@ -1,0 +1,52 @@
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Package build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Test, lint, and coverage output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Datasets downloaded or generated locally
+/datasets/*
+!/datasets/README.md
+
+# Local environment variables and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.kaggle/
+kaggle.json
+
+# Local caches and logs (including cached LLM responses)
+.cache/
+.playwright-mcp/
+*.log
+
+# Local agent plans and scratch state
+docs/superpowers/
+.superpowers/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+._*
+Thumbs.db

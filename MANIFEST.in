@@ -1,0 +1,14 @@
+include .env.example
+include datasets/README.md
+recursive-include examples *.py *.json *.md
+recursive-include docs README.md
+recursive-include tests *.py *.md
+recursive-include notebooks *.md *.ipynb
+recursive-include benchmarks *.py *.md *.ipynb *.json
+include reports/04_tabular_prediction_iris_results.md
+include reports/04_tabular_prediction_results.md
+include scripts/check_release.py
+prune notebooks/.ipynb_checkpoints
+global-exclude *-checkpoint.ipynb
+prune docs/superpowers
+prune .superpowers

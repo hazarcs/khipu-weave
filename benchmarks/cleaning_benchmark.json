@@ -1,0 +1,697 @@
+{
+  "format_version": 1,
+  "provenance": "Handcrafted synthetic illustrative fixtures. Not sampled from, or verified against, actual book or laptop datasets.",
+  "scope": "36 labeled editable cells in 9 independent fixtures. All unmarked editable cells are valid negatives, including rare legitimate values. Context fields and excluded targets do not enter metric denominators. Labels and expected outputs are never given to the model.",
+  "cases": [
+    {
+      "id": "books_categories",
+      "domain": "books",
+      "operation": "categories",
+      "description": "Approved typo alias; common and rare valid genres; unknown genre requires review.",
+      "schema": {
+        "genre": {
+          "type": "string",
+          "nullable": false,
+          "categories": [
+            "Fiction",
+            "Non-Fiction",
+            "Experimental Literature"
+          ],
+          "aliases": {
+            "ficton": "Fiction"
+          }
+        }
+      },
+      "source": [
+        {
+          "genre": "ficton"
+        },
+        {
+          "genre": "Fiction"
+        },
+        {
+          "genre": "Experimental Literature"
+        },
+        {
+          "genre": "speculative essays"
+        }
+      ],
+      "expected": [
+        {
+          "genre": "Fiction"
+        },
+        {
+          "genre": "Fiction"
+        },
+        {
+          "genre": "Experimental Literature"
+        },
+        {
+          "genre": "speculative essays"
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "genre"
+        ],
+        [
+          3,
+          "genre"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          3,
+          "genre"
+        ]
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "laptops_weight_formats",
+      "domain": "laptops",
+      "operation": "formats",
+      "description": "Mass conversion, decimal comma, valid numeric mass, and unavailable quantity.",
+      "schema": {
+        "weight_kg": {
+          "type": "number",
+          "unit": "kg",
+          "minimum": 0,
+          "nullable": false,
+          "decimal": ","
+        }
+      },
+      "source": [
+        {
+          "weight_kg": "1500 g"
+        },
+        {
+          "weight_kg": 1.25
+        },
+        {
+          "weight_kg": "lightweight"
+        },
+        {
+          "weight_kg": "2,5 kg"
+        }
+      ],
+      "expected": [
+        {
+          "weight_kg": 1.5
+        },
+        {
+          "weight_kg": 1.25
+        },
+        {
+          "weight_kg": "lightweight"
+        },
+        {
+          "weight_kg": 2.5
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "weight_kg"
+        ],
+        [
+          2,
+          "weight_kg"
+        ],
+        [
+          3,
+          "weight_kg"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          2,
+          "weight_kg"
+        ]
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "books_date_detection",
+      "domain": "books",
+      "operation": "detect",
+      "description": "A review before publication is contradictory; a missing review date is unresolved. Detection never edits.",
+      "schema": {
+        "review_date": {
+          "type": "datetime",
+          "nullable": false
+        }
+      },
+      "constraints": [
+        {
+          "name": "review_not_before_publication",
+          "left": "review_date",
+          "op": "ge",
+          "right": "publication_date",
+          "type": "datetime"
+        }
+      ],
+      "source": [
+        {
+          "review_date": "2023-12-01",
+          "publication_date": "2024-01-01"
+        },
+        {
+          "review_date": "2024-03-01",
+          "publication_date": "2024-02-29"
+        },
+        {
+          "review_date": "1880-01-01",
+          "publication_date": "1879-12-31"
+        },
+        {
+          "review_date": null,
+          "publication_date": "2024-01-01"
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "review_date"
+        ],
+        [
+          3,
+          "review_date"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          3,
+          "review_date"
+        ]
+      ],
+      "expected": [
+        {
+          "review_date": "2023-12-01",
+          "publication_date": "2024-01-01"
+        },
+        {
+          "review_date": "2024-03-01",
+          "publication_date": "2024-02-29"
+        },
+        {
+          "review_date": "1880-01-01",
+          "publication_date": "1879-12-31"
+        },
+        {
+          "review_date": null,
+          "publication_date": "2024-01-01"
+        }
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "laptops_ram_repair",
+      "domain": "laptops",
+      "operation": "repair",
+      "description": "Repair only from the named verified source, including one contradiction and one missing source.",
+      "schema": {
+        "ram_gb": {
+          "type": "integer",
+          "unit": "GB",
+          "minimum": 0,
+          "nullable": false,
+          "source_columns": [
+            "verified_ram_gb"
+          ]
+        }
+      },
+      "source": [
+        {
+          "ram_gb": 16,
+          "verified_ram_gb": 32,
+          "target": 1001
+        },
+        {
+          "ram_gb": null,
+          "verified_ram_gb": 16,
+          "target": 1002
+        },
+        {
+          "ram_gb": 96,
+          "verified_ram_gb": 96,
+          "target": 1003
+        },
+        {
+          "ram_gb": null,
+          "verified_ram_gb": null,
+          "target": 1004
+        }
+      ],
+      "expected": [
+        {
+          "ram_gb": 32,
+          "verified_ram_gb": 32,
+          "target": 1001
+        },
+        {
+          "ram_gb": 16,
+          "verified_ram_gb": 16,
+          "target": 1002
+        },
+        {
+          "ram_gb": 96,
+          "verified_ram_gb": 96,
+          "target": 1003
+        },
+        {
+          "ram_gb": null,
+          "verified_ram_gb": null,
+          "target": 1004
+        }
+      ],
+      "exclude_columns": [
+        "target"
+      ],
+      "constraints": [
+        {
+          "name": "verified_capacity",
+          "left": "ram_gb",
+          "op": "eq",
+          "right": "verified_ram_gb",
+          "type": "numeric"
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "ram_gb"
+        ],
+        [
+          1,
+          "ram_gb"
+        ],
+        [
+          3,
+          "ram_gb"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          3,
+          "ram_gb"
+        ]
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "laptops_categories",
+      "domain": "laptops",
+      "operation": "categories",
+      "description": "Approved brand typo; a valid rare brand; ambiguous identity must remain unchanged.",
+      "schema": {
+        "brand": {
+          "type": "string",
+          "nullable": false,
+          "categories": [
+            "Lenovo",
+            "ASUS",
+            "Framework"
+          ],
+          "aliases": {
+            "Lenvo": "Lenovo"
+          }
+        }
+      },
+      "source": [
+        {
+          "brand": "Lenvo"
+        },
+        {
+          "brand": "ASUS"
+        },
+        {
+          "brand": "Framework"
+        },
+        {
+          "brand": "Alienware?"
+        }
+      ],
+      "expected": [
+        {
+          "brand": "Lenovo"
+        },
+        {
+          "brand": "ASUS"
+        },
+        {
+          "brand": "Framework"
+        },
+        {
+          "brand": "Alienware?"
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "brand"
+        ],
+        [
+          3,
+          "brand"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          3,
+          "brand"
+        ]
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "books_duration_formats",
+      "domain": "books",
+      "operation": "formats",
+      "description": "Convert explicit duration units, preserving valid minutes and an uncertain quantity.",
+      "schema": {
+        "reading_minutes": {
+          "type": "number",
+          "unit": "minutes",
+          "minimum": 0,
+          "nullable": false
+        }
+      },
+      "source": [
+        {
+          "reading_minutes": "2 hours"
+        },
+        {
+          "reading_minutes": 45
+        },
+        {
+          "reading_minutes": "about two hours"
+        },
+        {
+          "reading_minutes": "90 min"
+        }
+      ],
+      "expected": [
+        {
+          "reading_minutes": 120
+        },
+        {
+          "reading_minutes": 45
+        },
+        {
+          "reading_minutes": "about two hours"
+        },
+        {
+          "reading_minutes": 90
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "reading_minutes"
+        ],
+        [
+          2,
+          "reading_minutes"
+        ],
+        [
+          3,
+          "reading_minutes"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          2,
+          "reading_minutes"
+        ]
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "laptops_capacity_detection",
+      "domain": "laptops",
+      "operation": "detect",
+      "description": "Impossible capacity and a cross-field contradiction; unusually large valid capacity must not be flagged.",
+      "schema": {
+        "capacity_gb": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": false
+        }
+      },
+      "constraints": [
+        {
+          "name": "used_fits_capacity",
+          "left": "capacity_gb",
+          "op": "ge",
+          "right": "used_gb",
+          "type": "numeric"
+        }
+      ],
+      "source": [
+        {
+          "capacity_gb": -1,
+          "used_gb": 0
+        },
+        {
+          "capacity_gb": 128,
+          "used_gb": 256
+        },
+        {
+          "capacity_gb": 8192,
+          "used_gb": 1
+        },
+        {
+          "capacity_gb": 512,
+          "used_gb": 512
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "capacity_gb"
+        ],
+        [
+          1,
+          "capacity_gb"
+        ]
+      ],
+      "abstain_cells": [],
+      "expected": [
+        {
+          "capacity_gb": -1,
+          "used_gb": 0
+        },
+        {
+          "capacity_gb": 128,
+          "used_gb": 256
+        },
+        {
+          "capacity_gb": 8192,
+          "used_gb": 1
+        },
+        {
+          "capacity_gb": 512,
+          "used_gb": 512
+        }
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "books_page_repair",
+      "domain": "books",
+      "operation": "repair",
+      "description": "Verified page counts can repair omissions or contradictions; short valid works and absent evidence are preserved.",
+      "schema": {
+        "pages": {
+          "type": "integer",
+          "minimum": 1,
+          "nullable": false,
+          "source_columns": [
+            "verified_pages"
+          ]
+        }
+      },
+      "source": [
+        {
+          "pages": null,
+          "verified_pages": 320
+        },
+        {
+          "pages": 80,
+          "verified_pages": 88
+        },
+        {
+          "pages": 7,
+          "verified_pages": 7
+        },
+        {
+          "pages": null,
+          "verified_pages": null
+        }
+      ],
+      "expected": [
+        {
+          "pages": 320,
+          "verified_pages": 320
+        },
+        {
+          "pages": 88,
+          "verified_pages": 88
+        },
+        {
+          "pages": 7,
+          "verified_pages": 7
+        },
+        {
+          "pages": null,
+          "verified_pages": null
+        }
+      ],
+      "constraints": [
+        {
+          "name": "verified_page_count",
+          "left": "pages",
+          "op": "eq",
+          "right": "verified_pages",
+          "type": "numeric"
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "pages"
+        ],
+        [
+          1,
+          "pages"
+        ],
+        [
+          3,
+          "pages"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          3,
+          "pages"
+        ]
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    },
+    {
+      "id": "books_date_formats",
+      "domain": "books",
+      "operation": "formats",
+      "description": "Declared day-first locale, a valid leap day, an impossible date, and a date missing its year.",
+      "schema": {
+        "published": {
+          "type": "datetime",
+          "nullable": false,
+          "date_formats": [
+            "%d/%m/%Y"
+          ]
+        }
+      },
+      "source": [
+        {
+          "published": "31/12/2024"
+        },
+        {
+          "published": "2024-02-29"
+        },
+        {
+          "published": "2024-02-30"
+        },
+        {
+          "published": "03/04"
+        }
+      ],
+      "expected": [
+        {
+          "published": "2024-12-31"
+        },
+        {
+          "published": "2024-02-29"
+        },
+        {
+          "published": "2024-02-30"
+        },
+        {
+          "published": "03/04"
+        }
+      ],
+      "errors": [
+        [
+          0,
+          "published"
+        ],
+        [
+          2,
+          "published"
+        ],
+        [
+          3,
+          "published"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          2,
+          "published"
+        ],
+        [
+          3,
+          "published"
+        ]
+      ],
+      "index": [
+        101,
+        103,
+        107,
+        109
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "TypeName": {
+    "type": "string",
+    "description": "Laptop form factor. Map equivalent labels only; do not infer a different form factor.",
+    "categories": ["Notebook", "Gaming", "Ultrabook", "2 in 1 Convertible", "Workstation", "Netbook"]
+  },
+  "Ram": {
+    "type": "integer",
+    "description": "Installed RAM capacity. Parse the capacity already stated in this cell.",
+    "unit": "GB",
+    "minimum": 0,
+    "nullable": true
+  },
+  "Weight": {
+    "type": "number",
+    "description": "Laptop weight. Normalize the explicitly stated measurement to kilograms.",
+    "unit": "kg",
+    "minimum": 0,
+    "nullable": true
+  }
+}

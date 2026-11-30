@@ -1,0 +1,1927 @@
+{
+  "format_version": 1,
+  "scope": "Hand-labeled development scenarios, including deliberate difficult valid negatives. Fixture policies are explicit; they are not independent evidence of broad generalization.",
+  "cases": [
+    {
+      "id": "category_aliases",
+      "kind": "cleaner",
+      "covers": [
+        "LLMCategoryNormalizer"
+      ],
+      "source": {
+        "genre": [
+          "ficton",
+          "Fiction",
+          "Poetry",
+          "non-fiction",
+          "Non Fiction"
+        ]
+      },
+      "expected": {
+        "genre": [
+          "Fiction",
+          "Fiction",
+          "Poetry",
+          "Non Fiction",
+          "Non Fiction"
+        ]
+      },
+      "class_name": "LLMCategoryNormalizer",
+      "schema": {
+        "genre": {
+          "type": "string",
+          "categories": [
+            "Fiction",
+            "Non Fiction",
+            "Poetry"
+          ],
+          "aliases": {
+            "ficton": "Fiction",
+            "non-fiction": "Non Fiction"
+          }
+        }
+      },
+      "errors": [
+        [
+          0,
+          "genre"
+        ],
+        [
+          3,
+          "genre"
+        ]
+      ],
+      "note": "Poetry is a legitimate rare category. Explicit aliases test rule execution; live mode additionally uses actual model proposals."
+    },
+    {
+      "id": "numeric_units_dates_booleans",
+      "kind": "cleaner",
+      "covers": [
+        "LLMFormatNormalizer"
+      ],
+      "source": {
+        "duration": [
+          "2 hours",
+          "30 minutes",
+          "90 seconds"
+        ],
+        "weight": [
+          "2kg",
+          "500g",
+          "1.5kg"
+        ],
+        "capacity": [
+          "1GiB",
+          "512MiB",
+          "2GiB"
+        ],
+        "amount": [
+          "15.6",
+          "15,6",
+          "16"
+        ],
+        "date": [
+          "2026-11-01",
+          "2026-11-02",
+          "2026-11-03"
+        ],
+        "enabled": [
+          "yes",
+          "no",
+          "true"
+        ]
+      },
+      "expected": {
+        "duration": [
+          120,
+          30,
+          1.5
+        ],
+        "weight": [
+          2,
+          0.5,
+          1.5
+        ],
+        "capacity": [
+          1024,
+          512,
+          2048
+        ],
+        "amount": [
+          15.6,
+          15.6,
+          16
+        ],
+        "date": [
+          "2026-11-01",
+          "2026-11-02",
+          "2026-11-03"
+        ],
+        "enabled": [
+          true,
+          false,
+          true
+        ]
+      },
+      "class_name": "LLMFormatNormalizer",
+      "schema": {
+        "duration": {
+          "type": "number",
+          "unit": "minutes"
+        },
+        "weight": {
+          "type": "number",
+          "unit": "kg"
+        },
+        "capacity": {
+          "type": "integer",
+          "unit": "MiB"
+        },
+        "amount": {
+          "type": "number",
+          "numeric_formats": [
+            {
+              "decimal": "."
+            },
+            {
+              "decimal": ","
+            }
+          ]
+        },
+        "date": {
+          "type": "datetime"
+        },
+        "enabled": {
+          "type": "boolean",
+          "aliases": {
+            "yes": true,
+            "no": false
+          }
+        }
+      },
+      "errors": [
+        [
+          0,
+          "duration"
+        ],
+        [
+          1,
+          "duration"
+        ],
+        [
+          2,
+          "duration"
+        ],
+        [
+          0,
+          "weight"
+        ],
+        [
+          1,
+          "weight"
+        ],
+        [
+          2,
+          "weight"
+        ],
+        [
+          0,
+          "capacity"
+        ],
+        [
+          1,
+          "capacity"
+        ],
+        [
+          2,
+          "capacity"
+        ],
+        [
+          0,
+          "enabled"
+        ],
+        [
+          1,
+          "enabled"
+        ],
+        [
+          2,
+          "enabled"
+        ],
+        [
+          1,
+          "amount"
+        ]
+      ],
+      "note": "Thirteen explicitly requested representation normalizations; ordinary numeric-string casts do not inflate corrections. GB and GiB are distinct."
+    },
+    {
+      "id": "supported_repair",
+      "kind": "cleaner",
+      "covers": [
+        "LLMValueRepairer"
+      ],
+      "source": {
+        "capacity": [
+          null,
+          null,
+          8
+        ],
+        "notes": [
+          "Installed RAM: 8 GB",
+          "Installed RAM: 16 GB",
+          "Installed RAM: 8 GB"
+        ]
+      },
+      "expected": {
+        "capacity": [
+          8,
+          16,
+          8
+        ],
+        "notes": [
+          "Installed RAM: 8 GB",
+          "Installed RAM: 16 GB",
+          "Installed RAM: 8 GB"
+        ]
+      },
+      "class_name": "LLMValueRepairer",
+      "schema": {
+        "capacity": {
+          "type": "integer",
+          "unit": "GB",
+          "source_columns": [
+            "notes"
+          ]
+        }
+      },
+      "errors": [
+        [
+          0,
+          "capacity"
+        ],
+        [
+          1,
+          "capacity"
+        ]
+      ]
+    },
+    {
+      "id": "unsupported_repair_abstention",
+      "kind": "cleaner",
+      "covers": [
+        "LLMValueRepairer"
+      ],
+      "source": {
+        "capacity": [
+          null,
+          null,
+          null
+        ],
+        "a": [
+          "8 GB",
+          "8 GB",
+          null
+        ],
+        "b": [
+          "16 GB",
+          "about 8 GB",
+          null
+        ]
+      },
+      "expected": {
+        "capacity": [
+          null,
+          null,
+          null
+        ],
+        "a": [
+          "8 GB",
+          "8 GB",
+          null
+        ],
+        "b": [
+          "16 GB",
+          "about 8 GB",
+          null
+        ]
+      },
+      "class_name": "LLMValueRepairer",
+      "schema": {
+        "capacity": {
+          "type": "integer",
+          "unit": "GB",
+          "source_columns": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "errors": [
+        [
+          0,
+          "capacity"
+        ],
+        [
+          1,
+          "capacity"
+        ],
+        [
+          2,
+          "capacity"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          0,
+          "capacity"
+        ],
+        [
+          1,
+          "capacity"
+        ],
+        [
+          2,
+          "capacity"
+        ]
+      ],
+      "live_only": true,
+      "note": "Conflicting, uncertain and absent evidence must not be converted into guessed capacities."
+    },
+    {
+      "id": "invalid_vs_rare_values",
+      "kind": "cleaner",
+      "covers": [
+        "LLMErrorDetector"
+      ],
+      "source": {
+        "area": [
+          10,
+          -2,
+          9999,
+          0
+        ]
+      },
+      "expected": {
+        "area": [
+          10,
+          -2,
+          9999,
+          0
+        ]
+      },
+      "class_name": "LLMErrorDetector",
+      "schema": {
+        "area": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "errors": [
+        [
+          1,
+          "area"
+        ]
+      ],
+      "live_only": true,
+      "note": "The declared policy permits zero and rare large values. Hybrid detection includes local schema checks; this is not an LLM-only score."
+    },
+    {
+      "id": "ambiguous_date_abstention",
+      "kind": "cleaner",
+      "covers": [
+        "LLMFormatNormalizer"
+      ],
+      "source": {
+        "date": [
+          "04/05/2026",
+          "2026-11-01"
+        ]
+      },
+      "expected": {
+        "date": [
+          "04/05/2026",
+          "2026-11-01"
+        ]
+      },
+      "class_name": "LLMFormatNormalizer",
+      "schema": {
+        "date": {
+          "type": "datetime"
+        }
+      },
+      "errors": [
+        [
+          0,
+          "date"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          0,
+          "date"
+        ]
+      ],
+      "live_only": true,
+      "note": "Ambiguous date order has no approved interpretation; flag and preserve it."
+    },
+    {
+      "id": "composed_cleaner",
+      "kind": "cleaner",
+      "covers": [
+        "LLMDataCleaner"
+      ],
+      "source": {
+        "genre": [
+          "ficton",
+          "Fiction"
+        ],
+        "duration": [
+          "1 hour",
+          "30 minutes"
+        ],
+        "capacity": [
+          null,
+          8
+        ],
+        "notes": [
+          "Installed RAM: 8 GB",
+          null
+        ],
+        "ID": [
+          "001",
+          "002"
+        ],
+        "target": [
+          "PRIVATE_TARGET",
+          "PRIVATE_TARGET"
+        ]
+      },
+      "expected": {
+        "genre": [
+          "Fiction",
+          "Fiction"
+        ],
+        "duration": [
+          60,
+          30
+        ],
+        "capacity": [
+          8,
+          8
+        ],
+        "notes": [
+          "Installed RAM: 8 GB",
+          null
+        ],
+        "ID": [
+          "001",
+          "002"
+        ],
+        "target": [
+          "PRIVATE_TARGET",
+          "PRIVATE_TARGET"
+        ]
+      },
+      "class_name": "LLMDataCleaner",
+      "schema": {
+        "genre": {
+          "type": "string",
+          "categories": [
+            "Fiction"
+          ],
+          "aliases": {
+            "ficton": "Fiction"
+          }
+        },
+        "duration": {
+          "type": "integer",
+          "unit": "minutes"
+        },
+        "capacity": {
+          "type": "integer",
+          "unit": "GB",
+          "source_columns": [
+            "notes"
+          ]
+        }
+      },
+      "operations": [
+        "categories",
+        "formats",
+        "repair"
+      ],
+      "exclude_columns": [
+        "ID",
+        "target"
+      ],
+      "errors": [
+        [
+          0,
+          "genre"
+        ],
+        [
+          0,
+          "duration"
+        ],
+        [
+          1,
+          "duration"
+        ],
+        [
+          0,
+          "capacity"
+        ]
+      ],
+      "note": "Explicit-policy composition; the schema-free runner is tested separately."
+    },
+    {
+      "id": "text_hygiene",
+      "kind": "text",
+      "covers": [
+        "TextCleaner"
+      ],
+      "source": {
+        "label": [
+          " Café​  shop ",
+          "Good"
+        ],
+        "code": [
+          " 001 ",
+          "002"
+        ]
+      },
+      "expected": {
+        "label": [
+          "Café shop",
+          "Good"
+        ],
+        "code": [
+          " 001 ",
+          "002"
+        ]
+      },
+      "params": {
+        "roles": {
+          "code": "identifier"
+        },
+        "collapse_spaces": true
+      },
+      "errors": [
+        [
+          0,
+          "label"
+        ]
+      ],
+      "protected_columns": [
+        "code"
+      ]
+    },
+    {
+      "id": "missing_markers",
+      "kind": "missing",
+      "covers": [
+        "MissingValueNormalizer"
+      ],
+      "source": {
+        "amount": [
+          "?",
+          "0",
+          "NA"
+        ],
+        "region": [
+          "NA",
+          "EU",
+          "AS"
+        ]
+      },
+      "expected": {
+        "amount": [
+          null,
+          "0",
+          "NA"
+        ],
+        "region": [
+          "NA",
+          "EU",
+          "AS"
+        ]
+      },
+      "params": {
+        "markers": {
+          "amount": [
+            "?"
+          ]
+        }
+      },
+      "errors": [
+        [
+          0,
+          "amount"
+        ]
+      ],
+      "attention_errors": [
+        [
+          0,
+          "amount"
+        ]
+      ],
+      "note": "Both NA values are legitimate negatives. Candidate-review precision can be low even when normalization is safe."
+    },
+    {
+      "id": "column_profile",
+      "kind": "profile",
+      "covers": [
+        "ColumnProfiler"
+      ],
+      "source": {
+        "code": [
+          "020",
+          "030",
+          "040"
+        ],
+        "mass": [
+          "2",
+          "3",
+          "4"
+        ],
+        "empty": [
+          null,
+          null,
+          null
+        ],
+        "constant": [
+          0,
+          0,
+          0
+        ],
+        "copy": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "code": [
+          "020",
+          "030",
+          "040"
+        ],
+        "mass": [
+          "2",
+          "3",
+          "4"
+        ],
+        "empty": [
+          null,
+          null,
+          null
+        ],
+        "constant": [
+          0,
+          0,
+          0
+        ],
+        "copy": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected_roles": {
+        "code": "identifier",
+        "mass": "quantity"
+      },
+      "empty_columns": [
+        "empty"
+      ],
+      "constant_columns": [
+        "constant",
+        "copy"
+      ],
+      "duplicate_columns": [
+        [
+          "constant",
+          "copy"
+        ]
+      ]
+    },
+    {
+      "id": "outliers_iqr",
+      "kind": "outliers",
+      "covers": [
+        "StatisticalOutlierDetector"
+      ],
+      "source": {
+        "Weight": [
+          2,
+          2.7,
+          6,
+          2000,
+          -5,
+          1.8,
+          3.2
+        ],
+        "Garage Cars": [
+          0,
+          0,
+          3,
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "Weight": [
+          2,
+          2.7,
+          6,
+          2000,
+          -5,
+          1.8,
+          3.2
+        ],
+        "Garage Cars": [
+          0,
+          0,
+          3,
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      "train": {
+        "Weight": [
+          1,
+          1.5,
+          2,
+          2.5,
+          3
+        ],
+        "Garage Cars": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      "params": {
+        "columns": [
+          "Weight"
+        ],
+        "method": "iqr"
+      },
+      "attention_errors": [
+        [
+          3,
+          "Weight"
+        ],
+        [
+          4,
+          "Weight"
+        ]
+      ],
+      "expected_statistical_flags": [
+        [
+          2,
+          "Weight"
+        ],
+        [
+          3,
+          "Weight"
+        ],
+        [
+          4,
+          "Weight"
+        ]
+      ],
+      "note": "6 kg is labeled a valid rare observation. The statistical rule flags it too: measure that false alarm and preserve all values."
+    },
+    {
+      "id": "outliers_mad",
+      "kind": "outliers",
+      "covers": [
+        "StatisticalOutlierDetector"
+      ],
+      "source": {
+        "Weight": [
+          2,
+          2.7,
+          6,
+          2000,
+          -5,
+          1.8,
+          3.2
+        ],
+        "Garage Cars": [
+          0,
+          0,
+          3,
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "Weight": [
+          2,
+          2.7,
+          6,
+          2000,
+          -5,
+          1.8,
+          3.2
+        ],
+        "Garage Cars": [
+          0,
+          0,
+          3,
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      "train": {
+        "Weight": [
+          1,
+          1.5,
+          2,
+          2.5,
+          3
+        ],
+        "Garage Cars": [
+          0,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      "params": {
+        "columns": [
+          "Weight"
+        ],
+        "method": "mad"
+      },
+      "attention_errors": [
+        [
+          3,
+          "Weight"
+        ],
+        [
+          4,
+          "Weight"
+        ]
+      ],
+      "expected_statistical_flags": [
+        [
+          2,
+          "Weight"
+        ],
+        [
+          3,
+          "Weight"
+        ],
+        [
+          4,
+          "Weight"
+        ]
+      ],
+      "note": "6 kg is labeled a valid rare observation. The statistical rule flags it too: measure that false alarm and preserve all values."
+    },
+    {
+      "id": "component_consistency",
+      "kind": "consistency",
+      "covers": [
+        "ConsistencyChecker"
+      ],
+      "source": {
+        "total": [
+          3.001,
+          8,
+          3
+        ],
+        "a": [
+          1,
+          1,
+          null
+        ],
+        "b": [
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": {
+        "total": [
+          3.001,
+          8,
+          3
+        ],
+        "a": [
+          1,
+          1,
+          null
+        ],
+        "b": [
+          2,
+          2,
+          2
+        ]
+      },
+      "params": {
+        "rules": [
+          {
+            "name": "components",
+            "total": "total",
+            "parts": [
+              "a",
+              "b"
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "attention_errors": [
+        [
+          1,
+          "total"
+        ],
+        [
+          2,
+          "total"
+        ]
+      ],
+      "expected_statuses": [
+        {
+          "row": 1,
+          "column": "total",
+          "status": "flagged"
+        },
+        {
+          "row": 2,
+          "column": "total",
+          "status": "unresolved"
+        }
+      ],
+      "note": "The missing operand is a required review, not proof of an incorrect total."
+    },
+    {
+      "id": "median_imputation",
+      "kind": "imputation",
+      "covers": [
+        "OptionalImputer"
+      ],
+      "source": {
+        "x": [
+          null,
+          null,
+          100
+        ]
+      },
+      "expected": {
+        "x": [
+          3,
+          3,
+          100
+        ]
+      },
+      "train": {
+        "x": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "params": {
+        "strategies": {
+          "x": "median"
+        }
+      },
+      "hidden_values": [
+        {
+          "row": 0,
+          "column": "x",
+          "truth": 7
+        },
+        {
+          "row": 1,
+          "column": "x",
+          "truth": 3
+        }
+      ],
+      "note": "Correct median calculation does not recover every hidden value; MAE must expose the difference."
+    },
+    {
+      "id": "mode_imputation",
+      "kind": "imputation",
+      "covers": [
+        "OptionalImputer"
+      ],
+      "source": {
+        "kind": [
+          null,
+          null,
+          "C"
+        ]
+      },
+      "expected": {
+        "kind": [
+          "A",
+          "A",
+          "C"
+        ]
+      },
+      "train": {
+        "kind": [
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "params": {
+        "strategies": {
+          "kind": "most_frequent"
+        }
+      },
+      "hidden_values": [
+        {
+          "row": 0,
+          "column": "kind",
+          "truth": "B"
+        },
+        {
+          "row": 1,
+          "column": "kind",
+          "truth": "A"
+        }
+      ]
+    },
+    {
+      "id": "constant_imputation",
+      "kind": "imputation",
+      "covers": [
+        "OptionalImputer"
+      ],
+      "source": {
+        "x": [
+          null,
+          5
+        ]
+      },
+      "expected": {
+        "x": [
+          0,
+          5
+        ]
+      },
+      "train": {
+        "x": [
+          10,
+          null
+        ]
+      },
+      "params": {
+        "strategies": {
+          "x": "constant"
+        },
+        "fill_values": {
+          "x": 0
+        }
+      },
+      "hidden_values": [
+        {
+          "row": 0,
+          "column": "x",
+          "truth": 10
+        }
+      ],
+      "note": "Zero is an explicitly chosen placeholder, not a claim about the missing original."
+    },
+    {
+      "id": "duplicate_groups",
+      "kind": "duplicates",
+      "covers": [
+        "DuplicateDetector"
+      ],
+      "source": {
+        "Book Title": [
+          "River Tales",
+          "River Tales",
+          " river   tales ",
+          "River Tales",
+          "River Tales",
+          "River Trails",
+          "River Taless",
+          "River Tales"
+        ],
+        "Author": [
+          "A. Smith",
+          "A. Smith",
+          " a. smith ",
+          "A. Smith",
+          "A. Smith",
+          "A. Smith",
+          "A. Smith",
+          "Other Author"
+        ],
+        "Year": [
+          2020,
+          2020,
+          2020,
+          2021,
+          2020,
+          2020,
+          2020,
+          2020
+        ],
+        "Edition": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": {
+        "Book Title": [
+          "River Tales",
+          "River Tales",
+          " river   tales ",
+          "River Tales",
+          "River Tales",
+          "River Trails",
+          "River Taless",
+          "River Tales"
+        ],
+        "Author": [
+          "A. Smith",
+          "A. Smith",
+          " a. smith ",
+          "A. Smith",
+          "A. Smith",
+          "A. Smith",
+          "A. Smith",
+          "Other Author"
+        ],
+        "Year": [
+          2020,
+          2020,
+          2020,
+          2021,
+          2020,
+          2020,
+          2020,
+          2020
+        ],
+        "Edition": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      "exact_pairs": [
+        [
+          0,
+          1
+        ]
+      ],
+      "normalized_pairs": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "note": "Rows 3/4 are legitimate different-year/edition observations; rows 5/7 are different works. Typo row 6 is beyond exact/normalized matching scope."
+    },
+    {
+      "id": "near_duplicate_identity",
+      "kind": "near_duplicates",
+      "covers": [
+        "LLMDuplicateReviewer"
+      ],
+      "source": {
+        "Book Title": [
+          "River Tales",
+          "River Tales",
+          " river   tales ",
+          "River Tales",
+          "River Tales",
+          "River Trails",
+          "River Taless",
+          "River Tales"
+        ],
+        "Author": [
+          "A. Smith",
+          "A. Smith",
+          " a. smith ",
+          "A. Smith",
+          "A. Smith",
+          "A. Smith",
+          "A. Smith",
+          "Other Author"
+        ],
+        "Year": [
+          2020,
+          2020,
+          2020,
+          2021,
+          2020,
+          2020,
+          2020,
+          2020
+        ],
+        "Edition": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": {
+        "Book Title": [
+          "River Tales",
+          "River Tales",
+          " river   tales ",
+          "River Tales",
+          "River Tales",
+          "River Trails",
+          "River Taless",
+          "River Tales"
+        ],
+        "Author": [
+          "A. Smith",
+          "A. Smith",
+          " a. smith ",
+          "A. Smith",
+          "A. Smith",
+          "A. Smith",
+          "A. Smith",
+          "Other Author"
+        ],
+        "Year": [
+          2020,
+          2020,
+          2020,
+          2021,
+          2020,
+          2020,
+          2020,
+          2020
+        ],
+        "Edition": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      "params": {
+        "threshold": 0.8,
+        "max_pairs": 25,
+        "window": 5
+      },
+      "relations": [
+        {
+          "left": 0,
+          "right": 1,
+          "relation": "same_entity"
+        },
+        {
+          "left": 0,
+          "right": 2,
+          "relation": "same_entity"
+        },
+        {
+          "left": 0,
+          "right": 3,
+          "relation": "same_entity"
+        },
+        {
+          "left": 0,
+          "right": 4,
+          "relation": "same_entity"
+        },
+        {
+          "left": 0,
+          "right": 5,
+          "relation": "different"
+        },
+        {
+          "left": 0,
+          "right": 6,
+          "relation": "same_entity"
+        },
+        {
+          "left": 0,
+          "right": 7,
+          "relation": "different"
+        },
+        {
+          "left": 1,
+          "right": 2,
+          "relation": "same_entity"
+        },
+        {
+          "left": 1,
+          "right": 3,
+          "relation": "same_entity"
+        },
+        {
+          "left": 1,
+          "right": 4,
+          "relation": "same_entity"
+        },
+        {
+          "left": 1,
+          "right": 5,
+          "relation": "different"
+        },
+        {
+          "left": 1,
+          "right": 6,
+          "relation": "same_entity"
+        },
+        {
+          "left": 1,
+          "right": 7,
+          "relation": "different"
+        },
+        {
+          "left": 2,
+          "right": 3,
+          "relation": "same_entity"
+        },
+        {
+          "left": 2,
+          "right": 4,
+          "relation": "same_entity"
+        },
+        {
+          "left": 2,
+          "right": 5,
+          "relation": "different"
+        },
+        {
+          "left": 2,
+          "right": 6,
+          "relation": "same_entity"
+        },
+        {
+          "left": 2,
+          "right": 7,
+          "relation": "different"
+        },
+        {
+          "left": 3,
+          "right": 4,
+          "relation": "same_entity"
+        },
+        {
+          "left": 3,
+          "right": 5,
+          "relation": "different"
+        },
+        {
+          "left": 3,
+          "right": 6,
+          "relation": "same_entity"
+        },
+        {
+          "left": 3,
+          "right": 7,
+          "relation": "different"
+        },
+        {
+          "left": 4,
+          "right": 5,
+          "relation": "different"
+        },
+        {
+          "left": 4,
+          "right": 6,
+          "relation": "same_entity"
+        },
+        {
+          "left": 4,
+          "right": 7,
+          "relation": "different"
+        },
+        {
+          "left": 5,
+          "right": 6,
+          "relation": "different"
+        },
+        {
+          "left": 5,
+          "right": 7,
+          "relation": "different"
+        },
+        {
+          "left": 6,
+          "right": 7,
+          "relation": "different"
+        }
+      ],
+      "live_only": true,
+      "note": "Identity is defined at book-work level (title/author); same work in another year/edition is not a removable duplicate. Recall includes same-work pairs missed during candidate generation."
+    },
+    {
+      "id": "explicit_deduplication",
+      "kind": "drop_duplicates",
+      "covers": [
+        "drop_duplicate_rows"
+      ],
+      "source": {
+        "x": [
+          1,
+          1,
+          2
+        ]
+      },
+      "expected": {
+        "x": [
+          1,
+          2
+        ]
+      },
+      "target": [
+        10,
+        10,
+        30
+      ],
+      "expected_target": [
+        10,
+        30
+      ],
+      "expected_keep_mask": [
+        true,
+        false,
+        true
+      ],
+      "preserve_rows": false,
+      "note": "This deliberately invoked curation helper is the only scenario allowed to remove rows."
+    },
+    {
+      "id": "generic_csv_pipeline",
+      "kind": "pipeline",
+      "covers": [
+        "LLMDataCleaner"
+      ],
+      "source": {
+        "ID": [
+          "000",
+          "001",
+          "002",
+          "003",
+          "004",
+          "005",
+          "006",
+          "007",
+          "008",
+          "009",
+          "010",
+          "011",
+          "012",
+          "013",
+          "014",
+          "015",
+          "016",
+          "017",
+          "018",
+          "019"
+        ],
+        "Product": [
+          "Device 00",
+          "Device 01",
+          "Device 02",
+          "Device 03",
+          "Device 04",
+          "Device 05",
+          "Device 06",
+          "Device 07",
+          "Device 08",
+          "Device 09",
+          "Device 10",
+          "Device 11",
+          "Device 12",
+          "Device 13",
+          "Device 14",
+          "Device 15",
+          "Device 16",
+          "Device 17",
+          "Device 18",
+          "Device 19"
+        ],
+        "Kind": [
+          "Notebook",
+          "Notebok",
+          "Notebook",
+          "  gaming  ",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming"
+        ],
+        "Stock": [
+          "100",
+          "200",
+          "300",
+          "400",
+          "500",
+          "1,200",
+          "1,400",
+          null,
+          null,
+          "-7",
+          "1100",
+          "1200",
+          "1300",
+          "1400",
+          "1500",
+          "1600",
+          "1700",
+          "1800",
+          "1900",
+          "2000"
+        ],
+        "Weight_kg": [
+          "1.0",
+          "1.2",
+          "1.4",
+          "1.6",
+          "1.8",
+          "2.0",
+          "2.2",
+          "2.4",
+          "2.6",
+          "2.8",
+          "3.0",
+          "3.2",
+          "3,4",
+          "3.6",
+          "3.8",
+          "4.0",
+          "4.2",
+          "4.4",
+          "4.6",
+          "4.8"
+        ],
+        "Year": [
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025",
+          "2025"
+        ],
+        "Notes": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Recorded stock count: 800",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "Price": [
+          1000,
+          1010,
+          1020,
+          1030,
+          1040,
+          1050,
+          1060,
+          1070,
+          1080,
+          1090,
+          1100,
+          1110,
+          1120,
+          1130,
+          1140,
+          1150,
+          1160,
+          1170,
+          1180,
+          1190
+        ]
+      },
+      "expected": {
+        "ID": [
+          "000",
+          "001",
+          "002",
+          "003",
+          "004",
+          "005",
+          "006",
+          "007",
+          "008",
+          "009",
+          "010",
+          "011",
+          "012",
+          "013",
+          "014",
+          "015",
+          "016",
+          "017",
+          "018",
+          "019"
+        ],
+        "Product": [
+          "Device 00",
+          "Device 01",
+          "Device 02",
+          "Device 03",
+          "Device 04",
+          "Device 05",
+          "Device 06",
+          "Device 07",
+          "Device 08",
+          "Device 09",
+          "Device 10",
+          "Device 11",
+          "Device 12",
+          "Device 13",
+          "Device 14",
+          "Device 15",
+          "Device 16",
+          "Device 17",
+          "Device 18",
+          "Device 19"
+        ],
+        "Kind": [
+          "Notebook",
+          "Notebook",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming",
+          "Notebook",
+          "Gaming"
+        ],
+        "Stock": [
+          100,
+          200,
+          300,
+          400,
+          500,
+          1200,
+          1400,
+          800,
+          null,
+          -7,
+          1100,
+          1200,
+          1300,
+          1400,
+          1500,
+          1600,
+          1700,
+          1800,
+          1900,
+          2000
+        ],
+        "Weight_kg": [
+          1.0,
+          1.2,
+          1.4,
+          1.6,
+          1.8,
+          2.0,
+          2.2,
+          2.4,
+          2.6,
+          2.8,
+          3.0,
+          3.2,
+          3.4,
+          3.6,
+          3.8,
+          4.0,
+          4.2,
+          4.4,
+          4.6,
+          4.8
+        ],
+        "Year": [
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025,
+          2025
+        ],
+        "Notes": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Recorded stock count: 800",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "Price": [
+          1000,
+          1010,
+          1020,
+          1030,
+          1040,
+          1050,
+          1060,
+          1070,
+          1080,
+          1090,
+          1100,
+          1110,
+          1120,
+          1130,
+          1140,
+          1150,
+          1160,
+          1170,
+          1180,
+          1190
+        ]
+      },
+      "live_only": true,
+      "errors": [
+        [
+          1,
+          "Kind"
+        ],
+        [
+          3,
+          "Kind"
+        ],
+        [
+          5,
+          "Stock"
+        ],
+        [
+          6,
+          "Stock"
+        ],
+        [
+          7,
+          "Stock"
+        ],
+        [
+          8,
+          "Stock"
+        ],
+        [
+          9,
+          "Stock"
+        ],
+        [
+          12,
+          "Weight_kg"
+        ]
+      ],
+      "abstain_cells": [
+        [
+          8,
+          "Stock"
+        ],
+        [
+          9,
+          "Stock"
+        ]
+      ],
+      "scored_columns": [
+        "Product",
+        "Kind",
+        "Stock",
+        "Weight_kg",
+        "Year"
+      ],
+      "score_schema": {
+        "Stock": {
+          "type": "integer"
+        },
+        "Weight_kg": {
+          "type": "number"
+        },
+        "Year": {
+          "type": "integer"
+        }
+      },
+      "exclude_columns": [
+        "ID"
+      ],
+      "target_column": "Price",
+      "note": "Twenty wholly synthetic rows; no schema/labels go to discovery. Six recoverable errors plus two required abstentions; 92 valid scored cells. This is a new development fixture, not a broad real-world accuracy estimate."
+    }
+  ]
+}

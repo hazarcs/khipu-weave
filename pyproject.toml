@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "khipu-weave"
+version = "0.1.1"
+description = "Configurable LLM-assisted cleaning of tabular data"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = ["pandas>=1.5,<4", "scikit-learn>=1.1,<2", "python-dotenv>=1,<2"]
+
+[project.urls]
+Repository = "https://github.com/hazarcs/khipu-weave"
+Documentation = "https://github.com/hazarcs/khipu-weave/tree/main/docs"
+Issues = "https://github.com/hazarcs/khipu-weave/issues"
+
+[project.scripts]
+llm-clean = "khipu_weave.cleaning_pipeline:main"
+
+[project.optional-dependencies]
+datasets = ["kagglehub>=0.3.8,<2"]
+dev = ["pytest>=7", "ruff", "build"]
+notebooks = ["ipykernel>=6", "nbformat>=5"]
+sampling = [
+    "imbalanced-learn>=0.12.4,<1",
+    "scikit-learn<1.6; python_version < '3.10'",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+khipu_weave = ["README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

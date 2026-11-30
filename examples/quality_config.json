@@ -1,0 +1,16 @@
+{
+  "text_cleanup": "basic",
+  "roles": {},
+  "missing_markers": {},
+  "duplicate_columns": null,
+  "outliers": "iqr",
+  "outlier_columns": null,
+  "outlier_threshold": null,
+  "sum_rules": [],
+  "near_duplicates": false,
+  "near_duplicate_columns": null,
+  "near_duplicate_threshold": 0.9,
+  "near_duplicate_limit": 25,
+  "imputation": {},
+  "fill_values": {}
+}
