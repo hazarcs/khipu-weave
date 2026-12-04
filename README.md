@@ -5,7 +5,7 @@ local validation. It standardizes categories and formats, flags possible errors,
 and repairs values when the source row contains supporting evidence. The cleaning
 pipeline preserves rows and records its findings in an audit report.
 
-The package also supports synthetic training examples and LLM-inferred features.
+The package also supports using LLMs to add synthetic data and LLM-inferred features.
 
 ## Installation
 
